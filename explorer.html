@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>MyChain 区块浏览器（简版）</title>
+</head>
+<body>
+  <h1>MyChain 区块浏览器（简版）</h1>
+
+  <button id="loadStatus">查看当前块高度</button>
+  <div id="status"></div>
+
+  <h3>查看指定高度的区块</h3>
+  <input id="heightInput" type="number" placeholder="输入区块高度" />
+  <button id="loadBlock">加载区块</button>
+  <pre id="block"></pre>
+
+  <script>
+    const rpc = "http://localhost:26657";
+
+    document.getElementById("loadStatus").onclick = async () => {
+      const res = await fetch(rpc + "/status");
+      const json = await res.json();
+      const h = json.result.sync_info.latest_block_height;
+      document.getElementById("status").innerText = "当前块高度：" + h;
+    };
+
+    document.getElementById("loadBlock").onclick = async () => {
+      const h = document.getElementById("heightInput").value;
+      if (!h) return;
+      const res = await fetch(`${rpc}/block?height=${h}`);
+      const json = await res.json();
+      document.getElementById("block").innerText = JSON.stringify(json.result.block, null, 2);
+    };
+  </script>
+</body>
+</html>
